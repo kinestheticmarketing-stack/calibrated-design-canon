@@ -1994,3 +1994,24 @@ F17. The Director never fetches or relays (2026-10-19). The Director
     box he gives to a named destination. Anything the Architect needs
     from a machine or a repo, it gets itself, or a kickoff makes
     Claude Code print it in the Final Report.
+
+F18. No weakening (2026-11-30). If finishing a unit would
+    require deleting, disabling or loosening a test, an
+    assertion, a check, a claim-gate or build-lock entry
+    (ops/retired_strings.txt), a hook, or a backup that the
+    pass did not create, the Executor does not do it, unless
+    the kickoff names that exact entry in its scope.
+    Loosening includes widening a match, lowering a
+    threshold, widening an allowed value or adding an
+    exception. It is reported as a disposition by name: what
+    would have changed, from what, to what, and why. Every
+    kickoff carries this rule in its DO NOT list. Evidence:
+    see EXTERNAL_VALIDATION.md, Anthropic Messages API
+    migration.
+
+F19. Fix at the source (2026-11-30). Extends F15: once every
+    instance of a defect is found, the fix lands in the
+    source that generates the instances (a generator, a
+    shared string, a template), not page by page. A
+    page-by-page fix of a generated defect comes back on the
+    next build.

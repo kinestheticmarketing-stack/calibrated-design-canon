@@ -41,3 +41,11 @@ instance.
 2. Sweeps read rendered text including text a page's own script generates (run the page in a browser, or extract the script's own string constants), and also list sentences that state a topic's status without naming the program (launch, coming, open, closed, waitlist, and number words for counts).
 3. When a unit changes a count (three to four), the list it counts changes in the same unit.
 4. The correction pass sets REBATE_VERIFIED_DATE in the same pass once every CHANGED entry for that property is corrected to source.
+
+# Standing monitors (2026-11-30)
+These are monitors, not items of the quarterly check. They run between quarters and watch only for outside changes: a site going down or a domain approaching expiry is an outside event, not a finding on site content. They never inspect page content.
+1. Last successful run. Every scheduled job records the time of its last complete run and alerts when that time is older than its schedule allows. A job that never ran looks exactly like a clean result.
+2. Confirm before alerting. A failed check waits one minute and checks again before it alerts, so a brief restart or update is not reported as an outage.
+3. Uptime. Each property's homepage and one internal page are fetched on schedule.
+4. Domain registration expiry. Each property's domain registration end date is checked; alert 30 days before expiry. This complements check item 6 (certificate days), which covers TLS certificates, not registration.
+5. Could not reach. A target a monitor cannot reach is reported as "could not reach" and counted, never as a pass or a failure.

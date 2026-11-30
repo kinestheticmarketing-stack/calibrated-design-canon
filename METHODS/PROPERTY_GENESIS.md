@@ -2145,6 +2145,12 @@ evidence.
 
 ---
 
+## New-property lessons (2026-11-30)
+1. A tool people use (a calculator) is planned among the first pages, not added later. Tools hold up when AI tools answer questions directly.
+2. Design first: the first screen is approved as a picture before any build. Each later section is locked to the first screen's type and spacing.
+3. Every page is unique at page level. A page that could be pasted onto another property unchanged fails.
+These apply to properties started after 2026-11-30. Existing properties are not reviewed against them.
+
 ## What this document is NOT
 
 This is a checklist, not a substitute for judgment. Every phase above

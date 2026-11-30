@@ -242,6 +242,12 @@ Workflow infrastructure:
 - HANDOFF_TEMPLATE.md — locked structure for Vertical Architect →
   Senior Architect → Data Tracking handoffs
 
+Queued from transcript consolidation (2026-11-30):
+Named jobs, not started. Each runs as its own kickoff when the Director promotes it.
+- Memory loop: batch-read past Final Reports and Auditor verdicts, group recurring problems, propose canon rules for Director approval; paired with a read-only /doctor prompt-audit. Reads history only. Auditor first.
+- Harness guardrail pass: auto mode, a deny list built by the reversibility test, a network allow list, a dangerous-command blocker, a secrets-file lock hook. Auditor first.
+- Status light: one read-only view of every scheduled job's last run and result. Auditor first.
+
 ═══════════════════════════════════════════════════════════════
 SEQUENCING RATIONALE
 ═══════════════════════════════════════════════════════════════

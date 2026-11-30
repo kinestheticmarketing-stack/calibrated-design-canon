@@ -102,6 +102,25 @@ different problems.
 Citation: Karpathy, LLM Council (open-source, github.com/
 karpathy/llm-council, 2026-01).
 
+## Anthropic: Messages API Python-to-Rust migration (2026-11-30)
+Confirmed against outside sources: Anthropic rewrote the Messages API backend from Python to Rust; Claude wrote most of the code on a team with no Rust developers; outputs were compared against the Python system with shadow traffic before the switch; Anthropic's platform team described it on the Latent Space podcast (Oct 27, 2026), with a 40–50% CPU reduction given as an estimate.
+Reported in Cole Medin's summary; not confirmed against Anthropic's own words: the first port passed 98% of its tests while 25% of production requests matched; the ported tests held over 100 weakened assertions; an engineer approved every pull request.
+Parallels to Calibrated Stack:
+- Verify against the live system, not the repo or its own tests.
+- F18 no weakening.
+Where the two patterns diverge:
+- Anthropic's verifier was mirrored production traffic; the Calibrated Stack verifies on staging and against the live public site, with no traffic mirroring.
+- Anthropic's human review sits at each pull request; the Stack's Auditor reviews each kickoff before it fires and each Final Report after.
+Citation: Latent Space podcast, Oct 27, 2026 (Anthropic platform engineering); Cole Medin's summary for the figures marked not confirmed.
+
+## Cloudflare: security-audit-skill verifier role (2026-11-30)
+Cloudflare's open-source security-audit-skill uses isolated hunters and a fresh verifier per candidate that tries to disprove it; the checker is never the finder.
+Parallels to Calibrated Stack:
+- The reader is not the writer.
+Where the two patterns diverge:
+- Cloudflare's verifier is adversarial per finding (it tries to refute a claimed hole); the Stack's reader agents verify that an edit landed as specified and changed nothing else.
+Citation: github.com/cloudflare/security-audit-skill (README), open source, MIT.
+
 ═══════════════════════════════════════════════════════════════
 WHAT VALIDATIONS DO NOT MEAN
 ═══════════════════════════════════════════════════════════════
