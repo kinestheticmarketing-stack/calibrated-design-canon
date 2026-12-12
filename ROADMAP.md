@@ -242,6 +242,16 @@ Workflow infrastructure:
 - HANDOFF_TEMPLATE.md — locked structure for Vertical Architect →
   Senior Architect → Data Tracking handoffs
 
+Promoted by the Director (2026-12-12): Dispatch alerts
+Named job, promoted; next to run. Auditor first (it adds a hook to the harness).
+- Problem: scheduled tasks (job scans, Upwork and Fiverr scans) run while the Director is hyper-focused in another chat; results sit unseen, which defeats scanning on a schedule.
+- Rule: every scheduled task that finds something needing the Director must get his attention wherever he is, not wait for him to check.
+- Layer 1 (live now): phone push on completion.
+- Layer 2 (live now on the Weekday Denver job scan): email to the Director's inbox when something qualifies, so his desktop mail app notifies him; silent when nothing qualifies.
+- Layer 3 (to build): a Claude mod, built in Claude Code or the Claude desktop app's Code tab, that on a scheduled task's finish plays a soft, meditative singing-bowl chime (never an alarm) and shows a toast naming the task and what it found, with a way to jump to that run and come back.
+- Layer 4 (server side, already decided): ntfy push for realm agents when they need a decision or approval.
+- Applies to every scheduled task, existing and future; a new scheduled task is not done until its alert layers are wired.
+
 Queued from transcript consolidation (2026-11-30):
 Named jobs, not started. Each runs as its own kickoff when the Director promotes it.
 - Memory loop: batch-read past Final Reports and Auditor verdicts, group recurring problems, propose canon rules for Director approval; paired with a read-only /doctor prompt-audit. Reads history only. Auditor first.
