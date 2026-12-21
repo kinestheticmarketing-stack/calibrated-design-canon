@@ -2015,3 +2015,13 @@ F19. Fix at the source (2026-11-30). Extends F15: once every
     shared string, a template), not page by page. A
     page-by-page fix of a generated defect comes back on the
     next build.
+
+F20. Every file named by path (2026-12-21). Every file a
+    kickoff creates or edits is named by its full path in
+    the unit ledger, test files included. A repo's guard
+    hook refuses a file the kickoff does not name, and an
+    unnamed file turns a finished pass into a halt
+    (CHECKUP-K5 stopped NOT DEPLOYED on hook K0007 for an
+    unnamed test file). When the right file is unknown
+    before the pass, the Architect reads the repo first
+    (Rule 1o) and names it.

@@ -206,6 +206,12 @@ SCORING DIMENSION: F18 (NO WEAKENING) BACKSTOP
 FAIL any kickoff whose DO NOT list lacks the F18 no-weakening rule (ARCHITECT_DISCIPLINE.md, FINISH RULES F18). FAIL any Final Report whose diff deletes, disables or loosens a test, assertion, check, claim-gate or build-lock entry, hook or backup the pass did not create, unless the kickoff named that exact entry in its scope or the report names it as a disposition.
 
 ═══════════════════════════════════════════════════════════════
+SCORING DIMENSION: F20 (EVERY FILE NAMED BY PATH)
+═══════════════════════════════════════════════════════════════
+
+FAIL any kickoff whose unit ledger creates or edits a file without naming its full path (ARCHITECT_DISCIPLINE.md, FINISH RULES F20), including test files and conditional rows.
+
+═══════════════════════════════════════════════════════════════
 PER-PROJECT INSTANTIATION
 ═══════════════════════════════════════════════════════════════
 
