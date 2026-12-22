@@ -31,6 +31,9 @@ What it validates:
      not a value, and is never flagged.
   7. the intake's property_code is not listed in its own sibling_properties.
   8. a server-copy lead_destination names the intake's own property_code.
+  9. shared_tracking_phone_with and shared_tracking_phone_reason appear
+     together or not at all; shared_tracking_phone_with is listed in the
+     intake's sibling_properties and does not equal its property_code.
 One error per defect. Cross-reference rules skip any part the schema already
 rejected, so a structural error does not cascade.
 
@@ -322,6 +325,22 @@ def validate(intake_path, market_pack_path, registry_path):
         errors.append(
             f"xref: intake $.lead_destination: server-copy code {m.group(1)!r} "
             f"does not equal property_code {code!r}")
+
+    # 9 shared tracking phone: a validated pair naming a listed sibling, never itself
+    has_with = "shared_tracking_phone_with" in intake
+    has_reason = "shared_tracking_phone_reason" in intake
+    if has_with != has_reason:
+        present, absent = (("shared_tracking_phone_with", "shared_tracking_phone_reason") if has_with
+                           else ("shared_tracking_phone_reason", "shared_tracking_phone_with"))
+        errors.append(f"xref: intake $.{present}: present without {absent}; the two keys appear together or not at all")
+    shared = _ok_str(intake, ie, ("shared_tracking_phone_with",))
+    # skip the cross-checks when property_code or sibling_properties (or any element)
+    # failed the schema, so a structural error does not cascade into a mislabeled xref
+    if shared is not None and code is not None and not _bad(ie, ("sibling_properties",)):
+        if shared == code:
+            errors.append(f"xref: intake $.shared_tracking_phone_with: names the property's own code {code!r}")
+        elif sibs is not None and shared not in sibs:
+            errors.append(f"xref: intake $.shared_tracking_phone_with: {shared!r} is not in sibling_properties")
     return errors
 
 

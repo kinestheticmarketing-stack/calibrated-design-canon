@@ -88,6 +88,16 @@
     "launch_notes": {
       "description": "Free-text notes for the launch session; the system passes them to the builder as context. May be empty. No secrets.",
       "type": "string"
+    },
+    "shared_tracking_phone_with": {
+      "description": "OPTIONAL. Property code of the sibling whose tracking number this property shares, declared on purpose. Must appear together with shared_tracking_phone_reason, must be listed in sibling_properties, and must not be this property's own code.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "shared_tracking_phone_reason": {
+      "description": "OPTIONAL. Why the tracking number is shared (for example, the Director ruling that allows it). Must appear together with shared_tracking_phone_with. No secrets.",
+      "type": "string",
+      "minLength": 1
     }
   },
   "$defs": {

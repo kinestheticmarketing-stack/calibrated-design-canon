@@ -15,7 +15,8 @@ together from the property repo, with the path to canon:
 
 ## Fields
 
-All twelve fields are required. A field that may be empty says so.
+Fields 1-12 are required; fields 13 and 14 are optional and travel as a
+pair. A field that may be empty says so.
 Examples are the Exampleton FIXTURE values; Exampleton is not a real
 business.
 
@@ -123,6 +124,26 @@ business.
     No secrets.
     Example: `"FIXTURE property for canon tests; not a real business."`
     Why: handed to the builder as context the other fields cannot carry.
+
+13. **`shared_tracking_phone_with`** — OPTIONAL. The three-letter
+    uppercase code of the sibling whose tracking number this property
+    shares on purpose. Must be listed in `sibling_properties` and must not
+    be this property's own code. Present only together with field 14.
+    Example: `"GCI"` (synthetic; the Exampleton FIXTURE leaves both
+    fields out).
+    Why: a shared number is otherwise indistinguishable from a copy-paste
+    mistake; declaring it with the sibling it is shared with makes the
+    sharing deliberate and checkable.
+
+14. **`shared_tracking_phone_reason`** — OPTIONAL. Why the number is
+    shared, non-empty. Present only together with field 13. No secrets.
+    Example: `"Shared by Director ruling"` (synthetic).
+    Why: records the decision behind the sharing next to the declaration.
+
+    The validator rejects either key without the other, a
+    `shared_tracking_phone_with` not in `sibling_properties`, one equal to
+    `property_code`, an empty reason, and a code that is not three
+    uppercase letters.
 
 The form has no other fields. The schema rejects any extra field, which is
 also what keeps a price, a dollar figure or a stray credential off it.
