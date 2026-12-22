@@ -1,0 +1,76 @@
+{
+  "denvercoloradoinsulation.com": {
+    "footer_region": "the Front Range",
+    "counties": [
+      {
+        "name": "Denver",
+        "url": "https://www.denvergov.org/Property/Real-Property",
+        "linked_from": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Assessors-Office links \"Search Property Records\" to https://www.denvergov.org/Property, whose \"Real Property\" tile is this url (it redirects to property.spatialest.com/co/denver)",
+        "seen": "2026-12-15: schedule 0511605001000 (201 S Gilpin St) rendered \"Year Built\" / \"1922\""
+      },
+      {
+        "name": "Jefferson",
+        "url": "https://propertysearch.jeffco.us/propertyrecordssearch/address",
+        "linked_from": "https://www.jeffco.us/658/Assessor links \"Assessor Property Records Search Application\" to https://propertysearch.jeffco.us/propertyrecordssearch/dashboard; this url is that application's own Address search",
+        "seen": "2026-12-15: schedule 300053554 (30 S Garrison St, Lakewood) rendered \"Year Built\" / \"1920\""
+      },
+      {
+        "name": "Adams",
+        "url": "https://gisapp.adcogov.org/PropertySearch",
+        "linked_from": "https://adamscountyco.gov/our-county/elected-officials/assessor/ links \"Visit the Property Search Portal\" to this url",
+        "seen": "2026-12-15: parcel 0157130213034 (13561 Bellaire St, Thornton) rendered \"Year Built:\" / \"1998\" under Building Summary"
+      },
+      {
+        "name": "Arapahoe",
+        "url": "https://parcelsearch.arapahoegov.com/",
+        "linked_from": "https://www.arapahoeco.gov/Your-County/County-Departments/Assessor/Property-Search/Search-Residential-Commercial-Ag-and-Vacant embeds this url as its \"Arapahoe County Parcel Search\" frame (an iframe, not an anchor)",
+        "seen": "2026-12-15: AIN 2077-27-1-11-006 (215 E Costilla Ave, Centennial) rendered \"Year Built\" / \"1963\""
+      },
+      {
+        "name": "Douglas",
+        "url": "https://www.douglasco.gov/assessor/",
+        "linked_from": "this url is the county assessor page itself; its \"PROPERTY SEARCH\" box is rendered in the page (an embedded script, not an anchor)",
+        "seen": "2026-12-15: account R0078502 (121 N Gilbert St, Castle Rock) rendered \"Built in 1954 - 1 Story\" and, under Building Details, \"Year Built: 1954\""
+      }
+    ]
+  },
+  "longmontcoloradoinsulation.com": {
+    "footer_region": "the Front Range",
+    "counties": [
+      {
+        "name": "Boulder",
+        "url": "https://maps.bouldercounty.org/boco/PropertySearch/",
+        "linked_from": "https://bouldercounty.gov/property-and-land/assessor/ links \"Property Search\" to this url",
+        "seen": "2026-12-15: account R0111698 (1109 Mapleton Ave, Boulder) rendered \"Year Built:1991\" under Building Attributes in the Assessment section"
+      },
+      {
+        "name": "Weld",
+        "url": "https://apps.weld.gov/propertyportal/",
+        "linked_from": "https://www.weld.gov/Government/Departments/Assessor links \"Property Information\" to this url, and its \"Property Data Search\" tile lands on it",
+        "seen": "2026-12-15: account R3186086 (1812 14th Ave, Greeley) rendered \"Year Built 1916\" under Building Information"
+      }
+    ]
+  },
+  "greeleycoloradoinsulation.com": {
+    "footer_region": "the Front Range",
+    "counties": [
+      {
+        "name": "Weld",
+        "url": "https://apps.weld.gov/propertyportal/",
+        "linked_from": "https://www.weld.gov/Government/Departments/Assessor links \"Property Information\" to this url, and its \"Property Data Search\" tile lands on it",
+        "seen": "2026-12-15: account R3186086 (1812 14th Ave, Greeley) rendered \"Year Built 1916\" under Building Information"
+      }
+    ]
+  },
+  "fortcollinscoloradoinsulation.com": {
+    "footer_region": "the Front Range",
+    "counties": [
+      {
+        "name": "Larimer",
+        "url": "https://www.larimer.gov/assessor/search#/property/",
+        "linked_from": "https://www.larimer.gov/assessor links \"Search property records\" to this url",
+        "seen": "2026-12-15: account R0021229 (1500 W Mountain Ave, Fort Collins) rendered \"Year Built from 1924\" on the Building Info tab"
+      }
+    ]
+  }
+}
