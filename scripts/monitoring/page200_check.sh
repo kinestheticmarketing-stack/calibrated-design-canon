@@ -11,6 +11,10 @@
 # live_verify.sh instead (every packaged public file fetched from the live
 # domain and md5-compared against the manifest). A site with neither still
 # fails: the live_token_check.sh call is attempted and exits 127. No skip.
+#
+# 2026-12-22 (HL-SENDER-AND-PAGECHECK-1): a site with ops/live_verify.sh and
+# public/ but no dist manifest gets the manifest rebuilt by site-engine's
+# launch.py package first; if that fails the site fails.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DIR/_mon_lib.sh"
@@ -31,8 +35,32 @@ for propline in "${PROPERTIES[@]}"; do
     rc=$?
   elif [ -f "$repo/ops/live_verify.sh" ] && [ -f "$repo/dist/$prop.MD5SUMS" ]; then
     checker="live_verify"
+    pkg_failed=0
     out=$(cd "$repo" && bash ops/live_verify.sh "$prop" "dist/$prop.MD5SUMS" 2>&1)
     rc=$?
+  elif [ -f "$repo/ops/live_verify.sh" ] && [ -d "$repo/public" ]; then
+    # live_verify.sh is present but the manifest is not (dist/ is gitignored
+    # and may have been cleaned): rebuild it from the tracked public/ folder,
+    # then check as the branch above does. If the rebuild fails, or exits 0
+    # without leaving the manifest, the site fails. Not a skip.
+    # (checker stays "live_verify" either way so that a site checked by
+    # live_token_check.sh never evaluates anything new, even when it fails;
+    # pkg_failed picks the failure text below.)
+    checker="live_verify"
+    pkg_failed=0
+    pkg_out=$(python3 "$HOME/code/site-engine/engine/launch.py" package "$repo" 2>&1)
+    pkg_rc=$?
+    if [ "$pkg_rc" -eq 0 ] && [ -f "$repo/dist/$prop.MD5SUMS" ]; then
+      out=$(cd "$repo" && bash ops/live_verify.sh "$prop" "dist/$prop.MD5SUMS" 2>&1)
+      rc=$?
+    else
+      pkg_failed=1
+      out="$pkg_out"
+      rc="$pkg_rc"
+      if [ "$rc" -eq 0 ]; then
+        rc=1
+      fi
+    fi
   else
     # Neither checker present: attempt the same call as the first branch so
     # the site fails (exit 127) with the same message as before. Not a skip.
@@ -43,8 +71,12 @@ for propline in "${PROPERTIES[@]}"; do
   if [ "$rc" -ne 0 ]; then
     failing=$(echo "$out" | grep '^FAIL fetch:' | sed 's/^FAIL fetch: //' | tr '\n' ',' | sed 's/,$//')
     if [ "$checker" = "live_verify" ]; then
-      verify_lines=$(echo "$out" | grep -E '^(FETCH_FAILED|MISMATCH|LIVE_VERIFY)' | tr '\n' ';' | sed 's/;$//')
-      detail="ops/live_verify.sh failed on $prop: the live site does not match the packaged manifest -- $verify_lines"
+      if [ "$pkg_failed" -eq 1 ]; then
+        detail="could not rebuild dist/$prop.MD5SUMS for $prop with site-engine launch.py package, so the live site was not checked -- ${out//$'\n'/; }"
+      else
+        verify_lines=$(echo "$out" | grep -E '^(FETCH_FAILED|MISMATCH|LIVE_VERIFY)' | tr '\n' ';' | sed 's/;$//')
+        detail="ops/live_verify.sh failed on $prop: the live site does not match the packaged manifest -- $verify_lines"
+      fi
     elif [ -z "$failing" ]; then
       # live_token_check.sh failed for a reason other than a non-200 page
       # (e.g. an unsubstituted template token) -- not this check's concern,
