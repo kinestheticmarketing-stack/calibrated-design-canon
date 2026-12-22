@@ -50,12 +50,79 @@ mkdir -p "$STATE_DIR"
 # (propDirs.denvercoloradoinsulation), meaning a GCI or LGM failure would
 # alert using DCI's SendGrid `from` address/env. The full label makes the
 # substring match succeed and routes to the right property.
-PROPERTIES=(
-  "denvercoloradoinsulation.com|https://denvercoloradoinsulation.com|/Users/vongimbel/code/denvercoloradoinsulation.com|/root/denvercoloradoinsulation.com"
-  "longmontcoloradoinsulation.com|https://longmontcoloradoinsulation.com|/Users/vongimbel/code/longmontcoloradoinsulation.com|/root/longmontcoloradoinsulation.com"
-  "greeleycoloradoinsulation.com|https://greeleycoloradoinsulation.com|/Users/vongimbel/code/greeleycoloradoinsulation.com|/root/greeleycoloradoinsulation.com"
-  "fortcollinscoloradoinsulation.com|https://fortcollinscoloradoinsulation.com|/Users/vongimbel/code/fortcollinscoloradoinsulation.com|/root/fortcollinscoloradoinsulation.com"
-)
+#
+# The list is built from canon's ops/properties.json (the one property list
+# shared with the installer, the hooks and the canary), one line per element
+# in file order: domain | https://<domain> | local_repo with a leading ~
+# turned into $HOME | server_dir.
+#
+# One python3 call validates the WHOLE file and only then prints the lines;
+# it exits non-zero on any failure, so part of a bad file is never used. The
+# file is valid only if it parses as JSON, is a non-empty array of objects,
+# every domain is a string matching ^[a-z0-9-]+(\.[a-z0-9-]+)+$ as a whole,
+# every builder is exactly legacy or site-engine, no domain repeats, and
+# every local_repo and server_dir is a non-empty string with no "|" and no
+# newline (either would break the pipe-delimited line). A domain is only ever
+# copied into the line as text, never used as a pattern. -I keeps python from
+# importing a module out of the current directory.
+PROPERTIES_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/ops/properties.json"
+PROPERTIES=()
+PROPERTIES_FILE_OK=1
+_properties_lines="$(python3 -I -c '
+import json, re, sys
+path, home = sys.argv[1], sys.argv[2]
+try:
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, list) or not data:
+        sys.exit(1)
+    seen = set()
+    lines = []
+    for item in data:
+        if not isinstance(item, dict):
+            sys.exit(1)
+        domain = item.get("domain")
+        if not isinstance(domain, str) or not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", domain):
+            sys.exit(1)
+        if item.get("builder") not in ("legacy", "site-engine"):
+            sys.exit(1)
+        if domain in seen:
+            sys.exit(1)
+        seen.add(domain)
+        repo, server_dir = item.get("local_repo"), item.get("server_dir")
+        for value in (repo, server_dir):
+            if not isinstance(value, str) or not value or "|" in value or "\n" in value:
+                sys.exit(1)
+        if repo == "~" or repo.startswith("~/"):
+            repo = home + repo[1:]
+        lines.append("|".join((domain, "https://" + domain, repo, server_dir)))
+except Exception:
+    sys.exit(1)
+print("\n".join(lines))
+' "$PROPERTIES_FILE" "$HOME" 2>/dev/null)" || PROPERTIES_FILE_OK=0
+if [ "$PROPERTIES_FILE_OK" -eq 1 ]; then
+  while IFS= read -r _properties_line; do
+    if [ -n "$_properties_line" ]; then
+      PROPERTIES+=("$_properties_line")
+    fi
+  done <<< "$_properties_lines"
+fi
+
+# Missing or invalid file (the parser failed, or it produced no lines): the
+# monitors must never run on zero sites, so they run on the four sites that
+# were hard-coded here before the file existed, and say so on stderr on every
+# run. The alert for it is sent at the bottom of this file, once the alert
+# helpers exist.
+if [ "${#PROPERTIES[@]}" -eq 0 ]; then
+  PROPERTIES_FILE_OK=0
+  PROPERTIES=(
+    "denvercoloradoinsulation.com|https://denvercoloradoinsulation.com|/Users/vongimbel/code/denvercoloradoinsulation.com|/root/denvercoloradoinsulation.com"
+    "longmontcoloradoinsulation.com|https://longmontcoloradoinsulation.com|/Users/vongimbel/code/longmontcoloradoinsulation.com|/root/longmontcoloradoinsulation.com"
+    "greeleycoloradoinsulation.com|https://greeleycoloradoinsulation.com|/Users/vongimbel/code/greeleycoloradoinsulation.com|/root/greeleycoloradoinsulation.com"
+    "fortcollinscoloradoinsulation.com|https://fortcollinscoloradoinsulation.com|/Users/vongimbel/code/fortcollinscoloradoinsulation.com|/root/fortcollinscoloradoinsulation.com"
+  )
+  echo "$(date -Iseconds) [_mon_lib] PROPERTIES FILE UNREADABLE -- $PROPERTIES_FILE is missing or failed validation; monitoring the built-in four sites" >&2
+fi
 
 prop_field() {
   # prop_field "<propline>" <index 1-4>
@@ -208,3 +275,31 @@ handle_check_result() {
     fi
   fi
 }
+
+# --- Alert for an unreadable ops/properties.json (detected above, where the
+# list is built). It runs here, at source time, so every monitor that sources
+# this file raises it without being edited, and it goes through
+# handle_check_result so the standing rules hold: nothing is counted unless
+# this Mac's own connectivity is confirmed, two consecutive failures before
+# an alert, one alert per day, state written only when the send succeeded,
+# and a recovery notice only after a real alert.
+# The property key is a routing key only (send_alert needs one to pick a
+# sender on the VPS) -- same convention as ops_drift_check.sh.
+# With a valid file nothing runs unless an earlier failure left a count or
+# alert-state file behind; then the recovery side clears it.
+PROPERTIES_ALERT_PROP="denvercoloradoinsulation.com"
+if [ "$PROPERTIES_FILE_OK" -eq 0 ]; then
+  if check_local_connectivity; then
+    handle_check_result "properties_file" "$PROPERTIES_ALERT_PROP" 1 \
+      "PROPERTIES FILE UNREADABLE" \
+      "Could not read or validate $PROPERTIES_FILE (it is missing, is not valid JSON, or fails the property-list validation). The monitors are running on the built-in four sites until it is fixed." \
+      "" ""
+  fi
+elif [ -f "$(check_state_path "properties_file" "$PROPERTIES_ALERT_PROP")" ] \
+  || [ -f "$(failure_count_path "properties_file" "$PROPERTIES_ALERT_PROP")" ]; then
+  if check_local_connectivity; then
+    handle_check_result "properties_file" "$PROPERTIES_ALERT_PROP" 0 "" "" \
+      "PROPERTIES FILE readable again" \
+      "$PROPERTIES_FILE is readable and valid again. The monitors are running on the property list from that file."
+  fi
+fi

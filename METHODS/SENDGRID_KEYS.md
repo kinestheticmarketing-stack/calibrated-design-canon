@@ -2,8 +2,12 @@
 
 Read this before rotating, revoking or creating any SendGrid key, and update it in the same
 pass as the change. It exists because Fort Collins was provisioned presenting Denver's key
-(site-engine `build_env.sh` copies the key line from Denver's env file at provisioning), so a
-rotation of Denver's key would have silently broken Fort Collins.
+(site-engine `build_env.sh` copied the key line from Denver's env file at provisioning), so a
+rotation of Denver's key would have silently broken Fort Collins. As of 2026-12-22 (kickoff
+PROPERTY-PIPELINE-1) a newly provisioned property takes its own key from the hold file the
+Director places on the server at `/root/sendgrid-hold-<code>` and never from another site's
+env file. Verify with:
+`grep -n "sendgrid-hold" ~/code/site-engine/templates/server/build_env.sh`
 
 This repo is public. This file holds key NAMES only: never a key value, a fingerprint, a hash
 or a SendGrid key id. Do not add any of those here.
@@ -82,9 +86,10 @@ for s in denver longmont greeley; do grep -n '^const FROM_EMAIL' ~/code/${s}colo
 
 ## When a key changes
 
-- A new property from site-engine starts on Denver's key. Give it its own key, then add its
-  row here. Until its row says "yes, confirmed" it is still on Denver's key, and a rotation of
-  Denver's key must include it.
+- Before 2026-12-22 a new property from site-engine started on Denver's key. Since then it
+  takes its own key from the hold file (see the top of this file). Give it its own key, then
+  add its row here. A property provisioned before that date is still on Denver's key until its
+  row says "yes, confirmed", and a rotation of Denver's key must include it.
 - When a key is rotated or renamed, change the name in this table in the same pass and re-run
   the script above.
 - Before revoking a key, name every row that used it and move each of those rows to a new

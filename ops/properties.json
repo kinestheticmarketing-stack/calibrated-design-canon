@@ -1,0 +1,50 @@
+[
+  {
+    "domain": "denvercoloradoinsulation.com",
+    "code": "DCI",
+    "builder": "legacy",
+    "local_repo": "~/code/denvercoloradoinsulation.com",
+    "server_dir": "/root/denvercoloradoinsulation.com",
+    "lead_path": "/lead",
+    "db_source": "DB_HOST",
+    "canary_key": "dci",
+    "canary_label": "Denver Colorado Insulation",
+    "canary_subject_prefix": "[Denver Colorado Insulation backend error]"
+  },
+  {
+    "domain": "longmontcoloradoinsulation.com",
+    "code": "LGM",
+    "builder": "legacy",
+    "local_repo": "~/code/longmontcoloradoinsulation.com",
+    "server_dir": "/root/longmontcoloradoinsulation.com",
+    "lead_path": "/lead",
+    "db_source": "DB_HOST",
+    "canary_key": "longmont",
+    "canary_label": "Longmont Colorado Insulation",
+    "canary_subject_prefix": "[Longmont Colorado Insulation backend error]"
+  },
+  {
+    "domain": "greeleycoloradoinsulation.com",
+    "code": "GCI",
+    "builder": "legacy",
+    "local_repo": "~/code/greeleycoloradoinsulation.com",
+    "server_dir": "/root/greeleycoloradoinsulation.com",
+    "lead_path": "/lead",
+    "db_source": "DB_HOST",
+    "canary_key": "greeley",
+    "canary_label": "Greeley Colorado Insulation",
+    "canary_subject_prefix": "[Greeley Colorado Insulation backend error]"
+  },
+  {
+    "domain": "fortcollinscoloradoinsulation.com",
+    "code": "FCI",
+    "builder": "site-engine",
+    "local_repo": "~/code/fortcollinscoloradoinsulation.com",
+    "server_dir": "/root/fortcollinscoloradoinsulation.com",
+    "lead_path": "/api/lead",
+    "db_source": "DATABASE_URL",
+    "canary_key": "fortcollins",
+    "canary_label": "Fort Collins Colorado Insulation",
+    "canary_subject_prefix": "[Fort Collins Colorado Insulation backend error]"
+  }
+]
