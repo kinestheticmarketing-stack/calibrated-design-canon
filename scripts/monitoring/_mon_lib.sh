@@ -58,22 +58,35 @@ mkdir -p "$STATE_DIR"
 #
 # One python3 call validates the WHOLE file and only then prints the lines;
 # it exits non-zero on any failure, so part of a bad file is never used. The
-# file is valid only if it parses as JSON, is a non-empty array of objects,
-# every domain is a string matching ^[a-z0-9-]+(\.[a-z0-9-]+)+$ as a whole,
-# every builder is exactly legacy or site-engine, no domain repeats, and
-# every local_repo and server_dir is a non-empty string with no "|" and no
-# newline (either would break the pipe-delimited line). A domain is only ever
-# copied into the line as text, never used as a pattern. -I keeps python from
-# importing a module out of the current directory.
+# file is valid only if it parses as JSON, no JSON object anywhere in it
+# carries the same key twice (plain json.load would silently keep the last
+# value, so two readers could disagree about one entry), it is a non-empty
+# array of objects, every domain is a string matching
+# ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ as a
+# whole (lower-case labels joined by dots, no label starting or ending with a
+# dash), every builder is exactly legacy or site-engine, no domain repeats,
+# and every local_repo and server_dir is a non-empty string with no "|" and
+# no newline (either would break the pipe-delimited line). A domain is only
+# ever copied into the line as text, never used as a pattern. -I keeps python
+# from importing a module out of the current directory.
 PROPERTIES_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/ops/properties.json"
 PROPERTIES=()
 PROPERTIES_FILE_OK=1
 _properties_lines="$(python3 -I -c '
 import json, re, sys
 path, home = sys.argv[1], sys.argv[2]
+def reject_repeated_key(pairs):
+    # json calls this for every object with its key/value pairs in file
+    # order; a key seen twice makes the whole file invalid.
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("repeated key")
+        obj[key] = value
+    return obj
 try:
     with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
+        data = json.load(fh, object_pairs_hook=reject_repeated_key)
     if not isinstance(data, list) or not data:
         sys.exit(1)
     seen = set()
@@ -82,7 +95,7 @@ try:
         if not isinstance(item, dict):
             sys.exit(1)
         domain = item.get("domain")
-        if not isinstance(domain, str) or not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", domain):
+        if not isinstance(domain, str) or not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", domain):
             sys.exit(1)
         if item.get("builder") not in ("legacy", "site-engine"):
             sys.exit(1)
