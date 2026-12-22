@@ -2025,3 +2025,14 @@ F20. Every file named by path (2026-12-21). Every file a
     unnamed test file). When the right file is unknown
     before the pass, the Architect reads the repo first
     (Rule 1o) and names it.
+
+F21. A pass finishes what it changes (2026-12-22). Every
+    defect a pass's own changes create (a gap in new logic,
+    wording the change made wrong, a file the change left
+    stale, a test the change needs) is fixed in that same
+    pass and is never reported as Seen. 'Seen, not touched'
+    holds only problems that existed before the pass and lie
+    outside its scope. Every kickoff states this line. (Fort
+    Collins close-out, 2026-12-22: two passes in a row
+    reported leftovers of their own changes as new findings,
+    and each became another round.)

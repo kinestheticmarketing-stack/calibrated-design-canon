@@ -212,6 +212,12 @@ SCORING DIMENSION: F20 (EVERY FILE NAMED BY PATH)
 FAIL any kickoff whose unit ledger creates or edits a file without naming its full path (ARCHITECT_DISCIPLINE.md, FINISH RULES F20), including test files and conditional rows.
 
 ═══════════════════════════════════════════════════════════════
+SCORING DIMENSION: F21 (A PASS FINISHES WHAT IT CHANGES)
+═══════════════════════════════════════════════════════════════
+
+FAIL any kickoff that does not state F21. FAIL any Final Report whose Seen, not touched list holds a defect created by that pass's own changes (ARCHITECT_DISCIPLINE.md, FINISH RULES F21).
+
+═══════════════════════════════════════════════════════════════
 PER-PROJECT INSTANTIATION
 ═══════════════════════════════════════════════════════════════
 

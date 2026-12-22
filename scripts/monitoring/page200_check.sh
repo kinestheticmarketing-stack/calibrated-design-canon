@@ -15,6 +15,12 @@
 # 2026-12-22 (HL-SENDER-AND-PAGECHECK-1): a site with ops/live_verify.sh and
 # public/ but no dist manifest gets the manifest rebuilt by site-engine's
 # launch.py package first; if that fails the site fails.
+#
+# 2026-12-22 (FINISH-OWN-LEFTOVERS-1): the recovery text follows the checker.
+# "${!checker:-...}" reads the variable named by $checker: the live_verify
+# branches set $live_verify to their own text; nothing sets $live_token_check,
+# so those sites fall to the default, the original sitemap-200 sentence. No
+# new command runs on a live_token_check site, so its trace is unchanged.
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DIR/_mon_lib.sh"
@@ -35,6 +41,7 @@ for propline in "${PROPERTIES[@]}"; do
     rc=$?
   elif [ -f "$repo/ops/live_verify.sh" ] && [ -f "$repo/dist/$prop.MD5SUMS" ]; then
     checker="live_verify"
+    live_verify="Every packaged file on $prop matches the live site again."
     pkg_failed=0
     out=$(cd "$repo" && bash ops/live_verify.sh "$prop" "dist/$prop.MD5SUMS" 2>&1)
     rc=$?
@@ -47,6 +54,7 @@ for propline in "${PROPERTIES[@]}"; do
     # live_token_check.sh never evaluates anything new, even when it fails;
     # pkg_failed picks the failure text below.)
     checker="live_verify"
+    live_verify="Every packaged file on $prop matches the live site again."
     pkg_failed=0
     pkg_out=$(python3 "$HOME/code/site-engine/engine/launch.py" package "$repo" 2>&1)
     pkg_rc=$?
@@ -91,6 +99,6 @@ for propline in "${PROPERTIES[@]}"; do
   else
     handle_check_result "page200" "$prop" 0 "" "" \
       "Page check recovered on $prop" \
-      "All sitemap pages on $prop are returning 200 again."
+      "${!checker:-All sitemap pages on $prop are returning 200 again.}"
   fi
 done
