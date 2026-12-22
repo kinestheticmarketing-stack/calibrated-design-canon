@@ -54,6 +54,7 @@ PROPERTIES=(
   "denvercoloradoinsulation.com|https://denvercoloradoinsulation.com|/Users/vongimbel/code/denvercoloradoinsulation.com|/root/denvercoloradoinsulation.com"
   "longmontcoloradoinsulation.com|https://longmontcoloradoinsulation.com|/Users/vongimbel/code/longmontcoloradoinsulation.com|/root/longmontcoloradoinsulation.com"
   "greeleycoloradoinsulation.com|https://greeleycoloradoinsulation.com|/Users/vongimbel/code/greeleycoloradoinsulation.com|/root/greeleycoloradoinsulation.com"
+  "fortcollinscoloradoinsulation.com|https://fortcollinscoloradoinsulation.com|/Users/vongimbel/code/fortcollinscoloradoinsulation.com|/root/fortcollinscoloradoinsulation.com"
 )
 
 prop_field() {
