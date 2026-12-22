@@ -24,6 +24,9 @@
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DIR/_mon_lib.sh"
+# The recovery text reads ${!checker}; an inherited $live_token_check must
+# never stand in for the sitemap sentence (FINISH-OWN-LEFTOVERS-1).
+unset live_token_check
 
 if ! check_local_connectivity; then
   echo "$(date -Iseconds) [page200_check] SKIPPED -- local connectivity check failed, cannot trust results this run" >&2
