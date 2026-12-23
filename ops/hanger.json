@@ -72,5 +72,16 @@
         "seen": "2026-12-15: account R0021229 (1500 W Mountain Ave, Fort Collins) rendered \"Year Built from 1924\" on the Building Info tab"
       }
     ]
+  },
+  "lovelandcoloradoinsulation.com": {
+    "footer_region": "the Front Range",
+    "counties": [
+      {
+        "name": "Larimer",
+        "url": "https://www.larimer.gov/assessor/search#/property/",
+        "linked_from": "https://www.larimer.gov/assessor links \"Search property records\" to this url",
+        "seen": "2026-12-15: account R0021229 (1500 W Mountain Ave, Fort Collins) rendered \"Year Built from 1924\" on the Building Info tab"
+      }
+    ]
   }
 }
