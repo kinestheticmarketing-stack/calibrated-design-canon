@@ -137,6 +137,68 @@ if [ "${#PROPERTIES[@]}" -eq 0 ]; then
   echo "$(date -Iseconds) [_mon_lib] PROPERTIES FILE UNREADABLE -- $PROPERTIES_FILE is missing or failed validation; monitoring the built-in four sites" >&2
 fi
 
+# --- Hanger hosts. Every domain that has an entry in canon's ops/hanger.json
+# also serves https://hanger.<domain>/ (the door-hanger funnel), and the uptime
+# and TLS monitors check that host with the same rules as the main site.
+# One element per domain, in file order:
+#   hanger.<domain> | https://hanger.<domain>/
+# Field 1 is the alert property key and the state key. It contains the full
+# domain label, so the VPS-side sender's substring routing still picks the
+# right property, and it differs from the main site's key, so the two never
+# share a failure count or an alert-state file. Read both with prop_field.
+#
+# One python3 call validates the WHOLE file and only then prints the lines;
+# it exits non-zero on any failure, so part of a bad file is never used. The
+# file is valid only if it parses as JSON, no JSON object anywhere in it
+# carries the same key twice, the top level is a non-empty object, every
+# top-level key is a domain matching the same pattern the property list uses,
+# and every value is an object. A domain is only ever copied into the line as
+# text, never used as a pattern.
+#
+# A missing or invalid file leaves HANGER_HOSTS empty and HANGER_FILE_OK=0.
+# That is never silent: every monitor that checks hanger hosts calls
+# hanger_list_check (bottom of this file), which prints and alerts
+# "HANGER LIST UNREADABLE". The main-site checks run either way.
+HANGER_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/ops/hanger.json"
+HANGER_HOSTS=()
+HANGER_FILE_OK=1
+_hanger_lines="$(python3 -I -c '
+import json, re, sys
+path = sys.argv[1]
+def reject_repeated_key(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("repeated key")
+        obj[key] = value
+    return obj
+try:
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh, object_pairs_hook=reject_repeated_key)
+    if not isinstance(data, dict) or not data:
+        sys.exit(1)
+    lines = []
+    for domain, entry in data.items():
+        if not isinstance(domain, str) or not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", domain):
+            sys.exit(1)
+        if not isinstance(entry, dict):
+            sys.exit(1)
+        lines.append("hanger." + domain + "|https://hanger." + domain + "/")
+except Exception:
+    sys.exit(1)
+print("\n".join(lines))
+' "$HANGER_FILE" 2>/dev/null)" || HANGER_FILE_OK=0
+if [ "$HANGER_FILE_OK" -eq 1 ]; then
+  while IFS= read -r _hanger_line; do
+    if [ -n "$_hanger_line" ]; then
+      HANGER_HOSTS+=("$_hanger_line")
+    fi
+  done <<< "$_hanger_lines"
+fi
+if [ "${#HANGER_HOSTS[@]}" -eq 0 ]; then
+  HANGER_FILE_OK=0
+fi
+
 prop_field() {
   # prop_field "<propline>" <index 1-4>
   echo "$1" | cut -d'|' -f"$2"
@@ -316,3 +378,38 @@ elif [ -f "$(check_state_path "properties_file" "$PROPERTIES_ALERT_PROP")" ] \
       "$PROPERTIES_FILE is readable and valid again. The monitors are running on the property list from that file."
   fi
 fi
+
+# --- Alert for an unreadable ops/hanger.json (detected above, where the list
+# is built). Unlike the property-list alert this does not run at source time:
+# only the monitors that check hanger hosts call it, ONCE per run, after their
+# own check_local_connectivity gate has passed. It goes through
+# handle_check_result, so the standing rules hold: two consecutive failures
+# before an alert, one alert per day, state written only when the send
+# succeeded, and a recovery notice only after a real alert. It never exits:
+# the caller's main-site checks always run.
+# hanger_list_check <caller>
+hanger_list_check() {
+  local caller="$1"
+  if [ "$HANGER_FILE_OK" -eq 0 ]; then
+    echo "$(date -Iseconds) [$caller] HANGER LIST UNREADABLE -- $HANGER_FILE is missing or failed validation; no hanger host is checked this run" >&2
+    handle_check_result "hanger_list" "$PROPERTIES_ALERT_PROP" 1 \
+      "HANGER LIST UNREADABLE" \
+      "Could not read or validate $HANGER_FILE (it is missing, is not valid JSON, or fails the hanger-list validation). No hanger host (hanger.<domain>) is being checked until it is fixed. The main-site checks still run." \
+      "" ""
+  elif [ -f "$(check_state_path "hanger_list" "$PROPERTIES_ALERT_PROP")" ] \
+    || [ -f "$(failure_count_path "hanger_list" "$PROPERTIES_ALERT_PROP")" ]; then
+    handle_check_result "hanger_list" "$PROPERTIES_ALERT_PROP" 0 "" "" \
+      "HANGER LIST readable again" \
+      "$HANGER_FILE is readable and valid again. The hanger hosts are being checked from that file."
+  fi
+  return 0
+}
+
+# --- One result line per host, on request. Silent unless MON_VERBOSE is
+# exactly 1, so the launchd logs do not grow on healthy runs.
+# mon_result <check> <host> <text>
+mon_result() {
+  if [ "${MON_VERBOSE:-}" = "1" ]; then
+    echo "$(date -Iseconds) [$1] $2: $3"
+  fi
+}
