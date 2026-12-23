@@ -46,5 +46,17 @@
     "canary_key": "fortcollins",
     "canary_label": "Fort Collins Colorado Insulation",
     "canary_subject_prefix": "[Fort Collins Colorado Insulation backend error]"
+  },
+  {
+    "domain": "lovelandcoloradoinsulation.com",
+    "code": "LCI",
+    "builder": "site-engine",
+    "local_repo": "~/code/lovelandcoloradoinsulation.com",
+    "server_dir": "/root/lovelandcoloradoinsulation.com",
+    "lead_path": "/api/lead",
+    "db_source": "DATABASE_URL",
+    "canary_key": "loveland",
+    "canary_label": "Loveland Colorado Insulation",
+    "canary_subject_prefix": "[Loveland Colorado Insulation backend error]"
   }
 ]
