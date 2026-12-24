@@ -12,7 +12,7 @@ env file. Verify with:
 This repo is public. This file holds key NAMES only: never a key value, a fingerprint, a hash
 or a SendGrid key id. Do not add any of those here.
 
-Last verified: 2026-12-23 (kickoff LCI-4, Loveland row added).
+Last verified: 2026-12-24 UTC (kickoff LCI-5, nine-file run).
 
 ## The record
 
@@ -32,10 +32,11 @@ Last verified: 2026-12-23 (kickoff LCI-4, Loveland row added).
 
 - **Confirmed** means: on 2026-12-22 a script run on the server read the `SENDGRID_API_KEY`
   line of all eight files then in the table and compared each against the other seven. All
-  eight are different from each other. The script printed only yes/no.
-- **The Loveland row is the ninth and was not part of that eight-file run.** It was added on
-  2026-12-23 (kickoff LCI-4) and its "yes, confirmed" is as supplied in that kickoff. The
-  session that added the row did not run the script and did not read any env file.
+  eight are different from each other. The script printed only yes/no. On 2026-12-24 UTC
+  (kickoff LCI-5) the same script was run with all nine files now in the table. All nine are
+  different from each other. The script printed only yes/no words.
+- **The Loveland row is the ninth.** It was added on 2026-12-23 (kickoff LCI-4) as supplied,
+  and was confirmed by the nine-file run on 2026-12-24 UTC (kickoff LCI-5).
 - **The key names are not verified by that script.** They are the eight names shown in the
   SendGrid dashboard on 2026-12-22, as supplied in the kickoff, plus the Loveland name, as
   supplied in kickoff LCI-4. The session that wrote this file could not see the dashboard,
@@ -82,7 +83,11 @@ for a in "${FILES[@]}"; do
 done
 ```
 
-Result on 2026-12-22 at 12:45 UTC, run with the eight files then listed (every file above except Loveland's): all eight lines read `equal_to: none own_key:yes`. The Loveland line was added to the list on 2026-12-23 (kickoff LCI-4); no nine-file run is recorded here.
+Result on 2026-12-22 at 12:45 UTC, run with the eight files then listed (every file above except Loveland's): all eight lines read `equal_to: none own_key:yes`. The Loveland line was added to the list on 2026-12-23 (kickoff LCI-4).
+
+Result on 2026-12-24 at 02:36 UTC (2026-12-23 19:36 Mountain; kickoff LCI-5), run with all nine files listed above: the script was extracted verbatim from this file, uploaded to the server, run by path and removed in the same step. All nine lines read `equal_to: none own_key:yes` (Denver, Greeley, Longmont, Fort Collins, Loveland, denverheadlightrestoration, kinestheticmarketing.com, calibratedvibecoding, hermes-agent), procedure exit 0. Loveland's key is different from the other eight, and all nine are different from each other.
+
+`ops/server/compare_setting.sh` in this repo compares one named setting between two env files and prints only EQUAL, DIFFERENT or MISSING; like the script above it is uploaded, run by path and removed in the same step.
 
 Sending domains for the three sealed insulation sites, from the Mac (prints the from-address
 line; quote only the domain part anywhere public):
