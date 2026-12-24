@@ -6,14 +6,19 @@ These decisions are settled. If your context disagrees, your context is stale.
   that span properties. Property-specific work lives on that property's own
   `docs/board/` — DCI, Longmont, Greeley each have one. Do not duplicate a
   single-property item here; cross-reference it instead.
-- **Four live properties.** DCI (control, Xcel
+- **Five live properties.** DCI (control, Xcel
   gas+electric, Denver metro), Longmont (Xcel gas + Longmont Power &
   Communications electric via Efficiency Works — never described as
   stacking), Greeley (Atmos gas, electric unresolved), Fort Collins (live
   2026-12-22; built by site-engine; publishes GCI's number by Director
-  ruling; on its own SendGrid key). Verify:
-  `grep -c '"domain"' ops/properties.json` → 4,
+  ruling; on its own SendGrid key), Loveland (LCI,
+  lovelandcoloradoinsulation.com; Loveland Water and Power electric +
+  Xcel gas for the city, county towns unnamed; live 2026-12-23; built by
+  site-engine; publishes GCI's tracking number by Director ruling).
+  Verify:
+  `grep -c '"domain"' ops/properties.json` → 5,
   `grep -A2 fortcollins ops/properties.json | grep builder` → site-engine,
+  `grep -A2 loveland ops/properties.json | grep builder` → site-engine,
   `git log --oneline -1 b708de8` (shared-number ruling),
   `grep -n "on its own key since 2026-12-22" METHODS/SENDGRID_KEYS.md`.
 - **2026-08-19 — `_postbuild_check.py` runs exactly 5 validators**, not six.
