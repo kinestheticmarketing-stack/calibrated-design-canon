@@ -12,7 +12,7 @@ env file. Verify with:
 This repo is public. This file holds key NAMES only: never a key value, a fingerprint, a hash
 or a SendGrid key id. Do not add any of those here.
 
-Last verified: 2026-12-22 (kickoff FCI-CLOSEOUT-2).
+Last verified: 2026-12-23 (kickoff LCI-4, Loveland row added).
 
 ## The record
 
@@ -22,6 +22,7 @@ Last verified: 2026-12-22 (kickoff FCI-CLOSEOUT-2).
 | greeleycoloradoinsulation.com | `greeleycoloradoinsulation.com` | greeleycoloradoinsulation.com | `/root/greeleycoloradoinsulation.com/.env` | yes, confirmed |
 | longmontcoloradoinsulation.com | `longmontcoloradoinsulation.com` | longmontcoloradoinsulation.com | `/root/longmontcoloradoinsulation.com/.env` | yes, confirmed |
 | fortcollinscoloradoinsulation.com | `fortcollinscoloradoinsulation.com` | fortcollinscoloradoinsulation.com | `/root/fortcollinscoloradoinsulation.com/.env` | yes, confirmed (on its own key since 2026-12-22; before that it presented Denver's) |
+| lovelandcoloradoinsulation.com | `lovelandcoloradoinsulation.com` | lovelandcoloradoinsulation.com (sending domain authenticated, verified 2026-12-22) | `/root/lovelandcoloradoinsulation.com/.env` | yes, confirmed |
 | denverheadlightrestoration.com | `denverheadlightrestoration` | denverheadlightrestoration.com (its `FROM_EMAIL`, in `/etc/denverheadlightrestoration/env`, moved to its own domain on 2026-12-22, kickoff HL-SENDER-AND-PAGECHECK-1; before that it was an address at Denver insulation's domain. Checked by a script on the server that prints only the part after the @, and by a test send accepted with HTTP 202) | `/etc/denverheadlightrestoration/sendgrid.env` | yes, confirmed |
 | kinestheticmarketing.com | `kinestheticmarketing-rotated-2026-12-21` | kinestheticmarketing.com | `/root/kinestheticmarketing.com/backend/.env` | yes, confirmed |
 | ToteFinders | `ToteFinders` | not verified | `/root/hermes-agent/.env` (the pm2 app named ToteFinders runs from `/root/hermes-agent`; that the app reads this file is not verified) | the key in that file is confirmed different from every other key in this table |
@@ -30,18 +31,23 @@ Last verified: 2026-12-22 (kickoff FCI-CLOSEOUT-2).
 ## What "confirmed" means, and what is not verified
 
 - **Confirmed** means: on 2026-12-22 a script run on the server read the `SENDGRID_API_KEY`
-  line of all eight files in the table and compared each against the other seven. All eight
-  are different from each other. The script printed only yes/no.
+  line of all eight files then in the table and compared each against the other seven. All
+  eight are different from each other. The script printed only yes/no.
+- **The Loveland row is the ninth and was not part of that eight-file run.** It was added on
+  2026-12-23 (kickoff LCI-4) and its "yes, confirmed" is as supplied in that kickoff. The
+  session that added the row did not run the script and did not read any env file.
 - **The key names are not verified by that script.** They are the eight names shown in the
-  SendGrid dashboard on 2026-12-22, as supplied in the kickoff. The session that wrote this
-  file could not see the dashboard, and matching a name to a key would have meant handling a
-  key id. Each name was matched to its row by name. Six match a site name exactly; `cvc-site`
-  was matched to calibratedvibecoding by abbreviation and is the weakest match in the table.
+  SendGrid dashboard on 2026-12-22, as supplied in the kickoff, plus the Loveland name, as
+  supplied in kickoff LCI-4. The session that wrote this file could not see the dashboard,
+  and matching a name to a key would have meant handling a key id. Each name was matched to
+  its row by name. Seven match a site name exactly; `cvc-site` was matched to
+  calibratedvibecoding by abbreviation and is the weakest match in the table.
 - **Sending domains** come from each backend's from-address setting, domain part only:
   Denver, Greeley and Longmont from `const FROM_EMAIL` in each repo's `index.js`; Fort
   Collins, kinestheticmarketing.com and denverheadlightrestoration.com from the from-address
-  variable in the server env file. Where no such setting was found the cell says "not
-  verified".
+  variable in the server env file. Loveland's is as supplied in kickoff LCI-4 (sending domain
+  authenticated, verified 2026-12-22), not read from a from-address setting by the session
+  that added the row. Where no such setting was found the cell says "not verified".
 - **Not checked:** staging env files under `/root/deploy-staging/`, and backup copies of env
   files on the server. Backup copies hold earlier keys. A SendGrid key that lives only in a
   backup copy is not in this table.
@@ -59,6 +65,7 @@ FILES=(
   /root/greeleycoloradoinsulation.com/.env
   /root/longmontcoloradoinsulation.com/.env
   /root/fortcollinscoloradoinsulation.com/.env
+  /root/lovelandcoloradoinsulation.com/.env
   /etc/denverheadlightrestoration/sendgrid.env
   /root/kinestheticmarketing.com/backend/.env
   /root/calibratedvibecoding/.env
@@ -75,7 +82,7 @@ for a in "${FILES[@]}"; do
 done
 ```
 
-Result on 2026-12-22 at 12:45 UTC, run exactly as printed above: all eight lines read `equal_to: none own_key:yes`.
+Result on 2026-12-22 at 12:45 UTC, run with the eight files then listed (every file above except Loveland's): all eight lines read `equal_to: none own_key:yes`. The Loveland line was added to the list on 2026-12-23 (kickoff LCI-4); no nine-file run is recorded here.
 
 Sending domains for the three sealed insulation sites, from the Mac (prints the from-address
 line; quote only the domain part anywhere public):
